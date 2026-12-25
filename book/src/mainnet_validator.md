@@ -38,7 +38,7 @@ There are five primary steps to become a validator:
 > **Important note**: The guide below contains both mainnet and testnet instructions. We highly recommend *all* users to **run a testnet validator** prior to staking mainnet ETH.  By far, the best technical learning experience is to run a testnet validator. You can get hands-on experience with all the tools and it's a great way to test your staking
 hardware. 32 ETH is a significant outlay and joining a testnet is a great way to "try before you buy".
 
-> **Never use real ETH to join a testnet!** Testnet such as the Hoodi testnet uses Hoodi ETH which is worthless. This allows experimentation without real-world costs.
+> **Never use real ETH to join a testnet!** Testnets such as the Hoodi testnet use Hoodi ETH, which has no real-world value and allows experimentation without real-world costs. For public Hoodi testnet faucets, see community directories such as [Chain.Love Ethereum Faucets](https://eth.chain.love/toolbox/faucets) (listings do not guarantee faucet availability or drip limits).
 
 ### Step 1. Create validator keys
 
@@ -211,8 +211,13 @@ Those using Docker images can start the processes with:
 ```bash
 $ docker run \
 	--network host \
-	-v $HOME/.lighthouse:/root/.lighthouse sigp/lighthouse \
-	lighthouse --network mainnet bn --staking --http-address 0.0.0.0
+	-v $HOME/.lighthouse:/root/.lighthouse \
+	-v /path/to/jwt.hex:/secrets/jwt.hex:ro \
+	sigp/lighthouse \
+	lighthouse --network mainnet bn \
+	--execution-endpoint http://localhost:8551 \
+	--execution-jwt /secrets/jwt.hex \
+	--staking --http-address 0.0.0.0
 ```
 
 ```bash
@@ -220,8 +225,10 @@ $ docker run \
 	--network host \
 	-v $HOME/.lighthouse:/root/.lighthouse \
 	sigp/lighthouse \
-	lighthouse --network mainnet vc
+	lighthouse --network mainnet vc --suggested-fee-recipient YourFeeRecipientAddress
 ```
+
+Replace `/path/to/jwt.hex` with the shared JWT secret file used by your execution client, and update `http://localhost:8551` if your execution client's Engine API is not listening on `localhost:8551` on the host network.
 
 If you get stuck you can always reach out on our [Discord][discord] or [create an
 issue](https://github.com/sigp/lighthouse/issues/new).
